@@ -13,11 +13,18 @@ https://github.com/myrqyry/chatbus. See vendor/chatbus/UPSTREAM_COMMIT,
 vendor/chatbus/LICENSE and vendor/chatbus/NOTICE for its provenance
 and original Elastic License 2.0 terms.
 
-PixelOE algorithm reference: KohakuBlueleaf/PixelOE, Apache-2.0.
-Pinned reference: 7ce444b36d3876a151d845d4493240e904454d89.
-See licenses/pixeloe/LICENSE for its upstream terms. The historical
-outline expansion header also references Jannchie/PixelOE.js; its
-redistribution provenance remains under review.
+PixelOE: Detail-Oriented Pixelization based on Contrast-Aware Outline
+Expansion, by Shin-Ying Yeh (KohakuBlueleaf).
+Original: https://github.com/KohakuBlueleaf/PixelOE
+Reference: 7ce444b36d3876a151d845d4493240e904454d89 (Apache-2.0).
+JavaScript port: https://github.com/Jannchie/PixelOE.js
+Reference: a32908466f5d2dd03c71a8e79a9d2c91aba797b0.
+The JavaScript port's README explicitly adopts the original license:
+https://github.com/Jannchie/PixelOE.js/blob/a32908466f5d2dd03c71a8e79a9d2c91aba797b0/README.md
+PixelOE-derived portions retain Apache-2.0; see licenses/pixeloe/LICENSE.
+Hitumote modifies the outline expansion for RGBA emote processing and
+adds bounded resizing, shared math utilities and optional Rust/Wasm
+acceleration. Original project and port attribution are preserved.
 
 Provider names, emotes, graphics and service data belong to their
 respective owners. Remote artwork remains subject to provider terms.

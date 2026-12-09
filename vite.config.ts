@@ -1,4 +1,5 @@
 import path from 'path';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -26,6 +27,15 @@ export default defineConfig(({ mode }) => ({
         }
       },
       plugins: [
+        {
+          name: 'hitumote-license-notices',
+          apply: 'build',
+          generateBundle() {
+            for (const fileName of ['LICENSE', 'NOTICE', 'licenses/pixeloe/LICENSE', 'vendor/chatbus/LICENSE', 'vendor/chatbus/NOTICE']) {
+              this.emitFile({ type: 'asset', fileName, source: readFileSync(path.resolve(__dirname, fileName), 'utf8') });
+            }
+          },
+        },
         ...(mode === 'pages' ? [] : [createLocalChatbusRelayPlugin()]),
         react(),
         tailwindcss(),

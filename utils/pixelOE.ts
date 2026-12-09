@@ -1,6 +1,10 @@
 // PixelOE Outline Expansion
 // Detail-Oriented Pixelization based on Contrast-Aware Outline Expansion
-// Ported from https://github.com/KohakuBlueleaf/PixelOE and https://github.com/Jannchie/PixelOE.js
+// SPDX-License-Identifier: Apache-2.0
+// Original algorithm: Shin-Ying Yeh (KohakuBlueleaf/PixelOE).
+// JavaScript port: https://github.com/Jannchie/PixelOE.js
+// Modified for Hitumote: RGBA processing, shared math and optional Wasm kernels.
+// See NOTICE and licenses/pixeloe/LICENSE for provenance and terms.
 import { clamp, clampByte } from './mathUtils';
 import { selectWasmImageKernels, type WasmImageKernels } from './wasmCore';
 
