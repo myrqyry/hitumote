@@ -1,3 +1,5 @@
+import { getEmotePixelProxyUrl } from '@myrqyry/chatbus/browser';
+
 /**
  * BTTV's CDN does not consistently allow CORS image/canvas/fetch requests.
  * Vercel already serves the fixed /bttv-emote/:id/:size rewrite at our origin.
@@ -6,9 +8,13 @@
  */
 export function toEmoteRequestUrl(url: string): string {
   if (import.meta.env.MODE === 'pages') {
-    // Static hosts have no rewrite endpoint. Only restore known cached routes.
-    const match = /^\/bttv-emote\/([a-f0-9]{24})\/(1x|2x|3x)(\.(?:gif|png|webp))?(\?[^#]*)?$/i.exec(url);
-    return match ? `https://cdn.betterttv.net/emote/${match[1]}/${match[2]}${match[3] ?? ''}${match[4] ?? ''}` : url;
+    // Convert legacy cached rewrite URLs back to canonical CDN URLs before
+    // opting into the shared, restricted pixel-readable service.
+    const cached = /^\/bttv-emote\/([a-f0-9]{24})\/(1x|2x|3x)(\.(?:gif|png|webp))?(\?[^#]*)?$/i.exec(url);
+    const source = cached ? `https://cdn.betterttv.net/emote/${cached[1]}/${cached[2]}${cached[3] ?? ''}${cached[4] ?? ''}` : url;
+    // Other providers already support direct pixel access. Keep them direct.
+    if (!/^https:\/\/cdn\.betterttv\.net\/emote\/[a-f0-9]{24}\/(?:1x|2x|3x)(?:\.(?:gif|png|webp))?(?:\?[^#]*)?$/i.test(source)) return url;
+    return getEmotePixelProxyUrl(source) ?? url;
   }
   if (!url.startsWith('https://cdn.betterttv.net/')) return url;
   try {

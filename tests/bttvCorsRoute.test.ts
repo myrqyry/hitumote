@@ -23,11 +23,17 @@ describe('BTTV CDN CORS routing', () => {
     expect(toEmoteRequestUrl('https://cdn.betterttv.net/emote/573d38b50ffbf6cc5cc38dc9/../../secret')).toBe('https://cdn.betterttv.net/emote/573d38b50ffbf6cc5cc38dc9/../../secret');
   });
 
-  it('keeps recognized BTTV assets on the CDN in the static Pages build', () => {
+  it('uses the shared pixel proxy for recognized BTTV assets on Pages, including cached local routes', () => {
     vi.stubEnv('MODE', 'pages');
-    expect(toEmoteRequestUrl(BASE + '/2x')).toBe(BASE + '/2x');
-    expect(toEmoteRequestUrl('/bttv-emote/573d38b50ffbf6cc5cc38dc9/2x')).toBe(BASE + '/2x');
+    const endpoint = 'https://sketchy-chat.vercel.app/api/emote?url=';
+    const direct = BASE + '/2x';
+    expect(toEmoteRequestUrl(direct)).toBe(endpoint + encodeURIComponent(direct));
+    expect(toEmoteRequestUrl('/bttv-emote/573d38b50ffbf6cc5cc38dc9/2x')).toBe(endpoint + encodeURIComponent(direct));
+    expect(toEmoteRequestUrl(BASE + '/2x.webp')).toBe(endpoint + encodeURIComponent(BASE + '/2x.webp'));
     expect(toEmoteRequestUrl('/bttv-emote/invalid')).toBe('/bttv-emote/invalid');
+    expect(toEmoteRequestUrl('https://cdn.betterttv.net.evil.example/emote/573d38b50ffbf6cc5cc38dc9/2x')).toContain('evil.example');
+    expect(toEmoteRequestUrl('https://cdn.7tv.app/emote/test/2x.webp')).toBe('https://cdn.7tv.app/emote/test/2x.webp');
+    expect(toEmoteRequestUrl(BASE + '/../private/2x')).toBe(BASE + '/../private/2x');
   });
 
   it('loads the BTTV image through the proxy, even when an old emote record contains the CDN URL', async () => {

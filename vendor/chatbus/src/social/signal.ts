@@ -1,3 +1,4 @@
+import {validateBitsLeaderboard,type BitsLeaderboardEvidence} from '../platforms/twitch/bits-leaderboard';
 import type { ChatEvent, ChatEventType, ChatPlatform, ChatUser, HypeTrainPhase } from '../types/chat';
 
 /** JSON-only evidence handoff to social consumers. Stable on the wire as v1. */
@@ -37,6 +38,7 @@ export interface SocialSignalV1 {
   /** Optional typed, bounded provider evidence; not raw event payloads. */
   hypeTrain?: {id:string;phase:HypeTrainPhase;level:number;total:number;progress?:number;goal?:number;expiresAtMs?:number};
   engagement?: EngagementEvidence;
+  leaderboard?:BitsLeaderboardEvidence;
   stream?:{live:boolean;id?:string;title?:string;startedAtMs?:number;endedAtMs?:number};
   pin?: {phase:'set'|'remove';messageId?:string;text?:string;username?:string;pinnedBy?:string;expiresAtMs?:number};
   subscription?:{phase:'start'|'resub'|'gift'|'end';gift?:boolean;anonymous?:boolean;months?:number;streakMonths?:number;durationMonths?:number;expiresAtMs?:number;quote?:string};
@@ -45,6 +47,8 @@ export interface SocialSignalV1 {
   shoutout?:{direction:'sent'|'received';channelId:string;channelName:string;displayName?:string};
   adBreak?:{durationSeconds?:number;startedAtMs?:number;automatic?:boolean};
   charityDonation?:{campaignId?:string;name?:string};
+  /** Provider-specific audience evidence, never inferred subscriptions or gifts. */
+  tiktokAudience?:{kind:'like';count:number;totalLikes?:string}|{kind:'share';reportedShareCount?:number}|{kind:'join'};
   kickGift?:{amount:number;name?:string;type?:string;tier?:string;quote?:string;pinnedSeconds?:number};
   /** A source-provided correlation key, not proof of semantic equivalence. */
   upstreamBatchId?: string;
@@ -201,6 +205,17 @@ export function toSocialSignal(
   if (bits !== undefined) measurements.bits = bits;
   if (count !== undefined) measurements.count = count;
 
+  let tiktokAudience:SocialSignalV1['tiktokAudience'];
+  if(event.platform==='tiktok'&&event.type==='system'&&data.source==='tiktok-live'){
+    if(data.kind==='tiktok-like'&&count!==undefined&&count>0){
+      const totalLikes=typeof data.totalLikes==='string'&&/^\d{1,20}$/.test(data.totalLikes)?data.totalLikes:undefined;
+      tiktokAudience={kind:'like',count,...(totalLikes!==undefined?{totalLikes}:{})};
+    }else if(data.kind==='tiktok-share'){
+      const reportedShareCount=nonnegativeCount(data.reportedShareCount);
+      tiktokAudience={kind:'share',...(reportedShareCount!==undefined&&reportedShareCount>0?{reportedShareCount}:{})};
+    }else if(data.kind==='tiktok-join')tiktokAudience={kind:'join'};
+  }
+
   const id = safeId(event.id) ?? safeId(event.message?.id);
   const tier = subscriptionTier(event);
   const upstream = safeId(data.source);
@@ -277,10 +292,12 @@ export function toSocialSignal(
     } } : {}),
     ...(charityDonation?{charityDonation:{campaignId:boundedText(data.campaignId,128),name:boundedText(data.charityName,100)}}:{}),
     ...(kickGift?{kickGift}:{}),
+    ...(tiktokAudience?{tiktokAudience}:{}),
     ...(subscription?{subscription}:{}),...(cheer?{cheer}:{}),
     ...(shoutout?{shoutout}:{}),
     ...(adBreak?{adBreak}:{}),
     ...(engagement?{engagement}:{}),
+    ...(event.type==='bits-leaderboard'&&event.platform==='twitch'&&event.origin==='replay'?{leaderboard:validateBitsLeaderboard(event.data)??undefined}:{}),
     ...(pin?{pin}:{}),
     ...(stream?{stream}:{}),
     ...(hypeTrain?{hypeTrain}:{}),
