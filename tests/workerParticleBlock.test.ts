@@ -67,7 +67,7 @@ describe('packed particle snapshot storage', () => {
         expect(snapshot.x.buffer).toBe(snapshot.shouldSettle!.buffer);
         scope.onmessage!({data:snapshot});
       },terminate:()=>{}};
-      const settings={...DEFAULT_SETTINGS,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
+      const settings={...DEFAULT_SETTINGS, assemblyStyle: 'instant' as const,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
       for(let i=0;i<2;i++){
         const p=system.particles[system.spawn(2+i*3,2,2+i*3,2,'#fff',1,'rock','default','square',settings)];
         p.state='destruct';p.timer=2000;p.vx=1;

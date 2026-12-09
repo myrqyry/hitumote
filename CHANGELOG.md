@@ -8,6 +8,10 @@ All notable changes to Hitumote are documented here. Format based on [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+- Default assembly style is Fall rather than Converge; saved styles and timing are unchanged.
+- Converge uses staggered, non-overshooting pixel motion with subpixel assembly rendering and exact final alignment.
+
 ### Added
 - Offline physics sandbox with bundled emotes, material samples, explosions, vortex, clear, and custom trigger/Breakout previews.
 - Moving/settled material reactions, bounded momentum transfer and dust, frost, vapor and shock-ring effects.

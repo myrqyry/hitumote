@@ -57,6 +57,8 @@ The bundled Chatbus source is pinned in [UPSTREAM_COMMIT](vendor/chatbus/UPSTREA
 | `channel=<name>` or `channels=<name>` | Override the Twitch channel on load, including for startup auto-connect. `channel` takes precedence when usable; a comma-separated value selects only the first usable name. |
 | `stats=true` | Show FPS overlay |
 
+New settings default to **Fall** assembly: pixels descend into their targets over 900 ms. Existing saved assembly preferences are preserved; change the style in Settings → Lifecycle & Break → Assemble.
+
 ## Offline Physics Sandbox
 
 Open **Settings → Triggers → Physics Sandbox** while both chat platforms are disconnected. Spawn one of three bundled sample emotes, drop real material pixels, try an explosion or vortex, or clear the sandbox. Expand a custom trigger and press **Preview Trigger** to test its current action without sending a chat event. Breakout also has a bundled offline preview.

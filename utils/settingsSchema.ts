@@ -91,7 +91,7 @@ export const SettingsSchema = z.object({
   particleShape: z.enum(['square', 'circle']).default('square'),
   trailLength: z.number().int().min(0).max(64).default(3),
   destructStyle: z.enum(DESTRUCT_STYLES).default('shatter'),
-  assemblyStyle: z.enum(ASSEMBLY_STYLES).default('converge'),
+  assemblyStyle: z.enum(ASSEMBLY_STYLES).default('fall'),
   assemblyDuration: z.number().int().min(0).max(10000).default(900),
   paletteSize: paletteSizeSchema.default(42),
   canvasWidth: z.number().int().min(0).max(7680).default(0),

@@ -15,6 +15,7 @@ import {
   DEFAULT_EFFECT_TUNING,
   calculateEffectRender,
   quantizeEffectCoordinate,
+  particleRenderCoordinate,
   applyMaterialPreset,
   calculateHeatGlow,
   calculateTrailRender,
@@ -281,8 +282,9 @@ export function renderParticleFrame(
         continue;
       }
 
-      const px = Math.floor(particle.x / renderPixelSize) * renderPixelSize + renderPixelSize * 0.5;
-      const py = Math.floor(particle.y / renderPixelSize) * renderPixelSize + renderPixelSize * 0.5;
+      const freeMotion = particle.state === 'assemble' && simSettings.assemblyStyle === 'converge';
+      const px = particleRenderCoordinate(particle.x, renderPixelSize, freeMotion);
+      const py = particleRenderCoordinate(particle.y, renderPixelSize, freeMotion);
       const worldX = px - halfW;
       const worldY = halfH - py;
 

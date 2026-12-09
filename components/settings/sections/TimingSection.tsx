@@ -8,7 +8,7 @@ import { SettingsSectionProps } from './types';
 
 const ASSEMBLY_DESCRIPTIONS: Record<AppSettings['assemblyStyle'], string> = {
   instant: 'Places the emote immediately, without an assembly phase.',
-  converge: 'All pixels emerge from the emote center and spread to their targets.',
+  converge: 'Individual pixels emerge from the center at staggered intervals and settle into their targets.',
   random: 'Scattered pixels fly inward to their target positions.',
   fall: 'Pixels descend from above with a loose horizontal spread.',
   rise: 'Pixels move upward from below the emote.',

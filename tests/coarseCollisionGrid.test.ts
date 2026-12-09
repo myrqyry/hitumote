@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS } from '../constants';
 import { ParticleSystem } from '../utils/physicsEngine';
 import type { PhysicsWorkerResult, PhysicsWorkerSnapshot } from '../utils/physicsWorker';
 
-const settings = {...DEFAULT_SETTINGS,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
+const settings = {...DEFAULT_SETTINGS, assemblyStyle: 'instant' as const,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
 describe('adaptive coarse collision grid',()=>{
   it('clears only its previous sparse span and skips clearing when empty',()=>{
     const system=new ParticleSystem(32);

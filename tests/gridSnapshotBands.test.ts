@@ -25,7 +25,7 @@ describe('occupied grid row bands',()=>{
   it('clears only rows written after the read snapshot, including new floor settlements',()=>{
     const system=new ParticleSystem(8);
     system.disableWorker();
-    const settings={...DEFAULT_SETTINGS,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
+    const settings={...DEFAULT_SETTINGS, assemblyStyle: 'instant' as const,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
     try{
       const p=system.particles[system.spawn(10,99,10,99,'#aaa',1,'rock','default','square',settings)];
       p.state='destruct';p.timer=10000;
@@ -67,7 +67,7 @@ describe('occupied grid row bands',()=>{
   it('rebuilds the grid on equal-area dimension changes without phantom body or material hits',()=>{
     const system=new ParticleSystem(8);
     system.disableWorker();
-    const settings={...DEFAULT_SETTINGS,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
+    const settings={...DEFAULT_SETTINGS, assemblyStyle: 'instant' as const,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
     try{
       const place=(x:number,y:number)=>system.particles[system.spawn(x,y,x,y,'#aaa',1,'rock','default','square',settings)];
       const p=place(4,20);p.state='destruct';p.timer=10000;p.vx=0;
@@ -121,7 +121,7 @@ describe('occupied grid row bands',()=>{
     const system=new ParticleSystem(16);
     system.disableWorker();
     const hooks=system as unknown as {_physicsWorker:{postMessage:(s:PhysicsWorkerSnapshot)=>void;terminate:()=>void}|null;_workerResult:PhysicsWorkerResult|null;_workerBusy:boolean;_applyWorkerResults:()=>void};
-    const settings={...DEFAULT_SETTINGS,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
+    const settings={...DEFAULT_SETTINGS, assemblyStyle: 'instant' as const,physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
     try{
       await import('../utils/physicsWorker');
       let sent!:PhysicsWorkerSnapshot;

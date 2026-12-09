@@ -13,7 +13,7 @@ class MockWorker {
   constructor() { MockWorker.last = this; }
 }
 
-const settings = {...DEFAULT_SETTINGS, physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
+const settings = {...DEFAULT_SETTINGS, assemblyStyle: 'instant' as const, physicsGravity:0,physicsDrag:1,collisionRepulsion:0,ambientEmissionLevel:'off' as const};
 function make() {
   vi.stubGlobal('Worker', MockWorker);
   const system = new ParticleSystem(8);

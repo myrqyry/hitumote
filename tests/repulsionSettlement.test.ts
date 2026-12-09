@@ -4,7 +4,7 @@ import { ParticleSystem } from '../utils/physicsEngine';
 import { getMaterialMotionLifetimeMs } from '../utils/materialMotion';
 
 const base = {
-  ...DEFAULT_SETTINGS,
+  ...DEFAULT_SETTINGS, assemblyStyle: 'instant' as const,
   physicsGravity: 0.35,
   physicsDrag: 0.96,
   pileDuration: 10_000,

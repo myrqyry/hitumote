@@ -1717,6 +1717,15 @@ export class ParticleSystem {
                 const angle = p.assemblyAngle + Math.sin(progress * Math.PI) * 0.9;
                 p.x = p.tx + Math.cos(angle) * radius;
                 p.y = p.ty + Math.sin(angle) * radius;
+            } else if (assemblyStyle === 'converge') {
+                // Stagger individual pixels instead of scaling the whole image
+                // in lockstep. Monotone easing avoids crossing the target grid.
+                const phase = (Math.imul(p.id + 1, 2654435761) >>> 0) / 4294967296;
+                const delay = phase * 0.28;
+                const u = clamp01((progress - delay) / (1 - delay));
+                const eased = u * u * (3 - 2 * u);
+                p.x = p.sx + (p.tx - p.sx) * eased;
+                p.y = p.sy + (p.ty - p.sy) * eased;
             } else if (assemblyStyle === 'pop') {
                 p.x = p.sx + (p.tx - p.sx) * t;
                 p.y = p.sy + (p.ty - p.sy) * t;

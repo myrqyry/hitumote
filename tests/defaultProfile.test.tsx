@@ -32,6 +32,7 @@ describe('Hitumote balanced first-run defaults', () => {
   });
 
   it('gives emotes time to assemble and be recognized without a hidden long breakup timer', () => {
+    expect(DEFAULT_SETTINGS.assemblyStyle).toBe('fall');
     expect(DEFAULT_SETTINGS.assemblyDuration).toBe(900);
     expect(DEFAULT_SETTINGS.sustainDuration).toBe(2000);
     expect('destructDuration' in DEFAULT_SETTINGS).toBe(false);
@@ -43,6 +44,7 @@ describe('Hitumote balanced first-run defaults', () => {
   it('keeps saved personal choices valid and independent of the first-run profile', () => {
     const custom = {
       ...DEFAULT_SETTINGS,
+      assemblyStyle: 'converge' as const,
       canvasWidth: 1280, canvasHeight: 720,
       maxParticles: 20000, trailLength: 5,
       pileDuration: 3000, fadeDuration: 1500,

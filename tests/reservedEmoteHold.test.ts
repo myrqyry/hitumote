@@ -11,7 +11,7 @@ const baseSettings = {
 // Stress the legacy obstacle API against a reserved emote. Production
 // placement reservations themselves are not physical obstacles.
 describe('reserved emote sustains intact before breaking', () => {
-  it.each(['instant', 'converge'] as const)('%s assembly does not destruct against its own reservation', (assemblyStyle) => {
+  it.each(['instant', 'converge', 'fall'] as const)('%s assembly does not destruct against its own reservation', (assemblyStyle) => {
     const settings = { ...baseSettings, assemblyStyle };
     const system = new ParticleSystem(16);
     system.disableWorker();
