@@ -1,0 +1,27 @@
+{
+  "rewrites": [
+    {
+      "source": "/bttv-emote/:id/:size",
+      "destination": "https://cdn.betterttv.net/emote/:id/:size"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/bttv-emote/:id/:size",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ]
+}

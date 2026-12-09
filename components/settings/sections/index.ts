@@ -1,0 +1,9 @@
+export { default as TriggersSection } from './TriggersSection';
+export { default as AppearanceSection } from './AppearanceSection';
+export { default as AccessSection } from './AccessSection';
+export { default as EmotesSection } from './EmotesSection';
+export { default as PhysicsSection } from './PhysicsSection';
+export { default as TimingSection } from './TimingSection';
+export { default as FadeCurvesSection } from './FadeCurvesSection';
+export { default as MaterialsSection } from './MaterialsSection';
+export { default as AdvancedSection } from './AdvancedSection';

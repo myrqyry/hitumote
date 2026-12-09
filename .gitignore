@@ -1,0 +1,76 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+firebase-debug.log
+
+node_modules
+dist
+dist-ssr
+dist-pages
+*.local
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Tooling artifacts
+reference.html
+repomix-output.xml
+repomix-output.md
+.dsp/
+.openchrome/
+.ruff_cache/
+pnpm-lock.yaml.bak
+
+# Agent workspace (local only, never commit)
+SOUL.md
+USER.md
+MEMORY.md
+SESSION-STATE.md
+memory/
+HEARTBEAT.md
+ONBOARDING.md
+TOOLS.md
+working-buffer.md
+GEMINI.md
+
+# Dev tooling/folders (local only)
+.kilo/
+scripts/
+plans/archive/
+
+# Misc
+*.db
+mcp.db
+.vercel
+.env*.local
+CODE_REVIEW_FIXES.md
+docs/archive/CODE_REVIEW_FIXES.md
+metadata.json
+.playwright-mcp/
+*-after-hide-ui.png
+*-working.png
+*-activeindices*.png
+
+superpowers/
+
+.superpowers/
+
+# Rust build output; the small generated runtime Wasm asset is tracked.
+/crates/noita-core/target/
+
+/crates/noita-core/experiments/thermal/target/

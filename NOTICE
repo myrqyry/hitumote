@@ -1,0 +1,15 @@
+Hitumote
+Copyright (c) 2026 myrqyry
+
+Inspired by the independent game Noita and falling-sand simulations.
+Hitumote is not affiliated with Noita or its developers.
+
+Chatbus is a pinned first-party source snapshot of
+https://github.com/myrqyry/chatbus. See vendor/chatbus/UPSTREAM_COMMIT,
+vendor/chatbus/LICENSE and vendor/chatbus/NOTICE for its provenance
+and separate terms. The current project and Chatbus license terms
+must be reconciled before combined distribution.
+
+Provider names, emotes, graphics and service data belong to their
+respective owners. Remote artwork remains subject to provider terms.
+Third-party packages retain their own licenses and notices.
