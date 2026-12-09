@@ -149,4 +149,4 @@ not OBS frame rates.
 
 ## License
 
-Hitumote source currently declares GPL-3.0-only; see [LICENSE](LICENSE). The vendored Chatbus snapshot separately declares Elastic License 2.0; its original [license](vendor/chatbus/LICENSE) and [notice](vendor/chatbus/NOTICE) are preserved. The combined distribution requires a licensing decision before release.
+Original Hitumote material is licensed under [Elastic License 2.0](LICENSE), a source-available license. Third-party material retains its own terms. The vendored Chatbus snapshot preserves its original [license](vendor/chatbus/LICENSE) and [notice](vendor/chatbus/NOTICE). See [NOTICE](NOTICE) for attribution and provenance.

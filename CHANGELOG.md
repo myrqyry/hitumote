@@ -2,6 +2,10 @@
 
 All notable changes to Hitumote are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## Hitumote public release preparation
+
+- Original Hitumote material moves to Elastic License 2.0; dependency licenses remain intact.
+
 ## [Unreleased]
 
 ### Added

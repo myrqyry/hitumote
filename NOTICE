@@ -1,14 +1,23 @@
 Hitumote
 Copyright (c) 2026 myrqyry
 
+Original Hitumote material is licensed under Elastic License 2.0 (ELv2).
+See LICENSE. Preserve applicable copyright and license notices.
+Third-party material is not relicensed by this decision.
+
 Inspired by the independent game Noita and falling-sand simulations.
 Hitumote is not affiliated with Noita or its developers.
 
 Chatbus is a pinned first-party source snapshot of
 https://github.com/myrqyry/chatbus. See vendor/chatbus/UPSTREAM_COMMIT,
 vendor/chatbus/LICENSE and vendor/chatbus/NOTICE for its provenance
-and separate terms. The current project and Chatbus license terms
-must be reconciled before combined distribution.
+and original Elastic License 2.0 terms.
+
+PixelOE algorithm reference: KohakuBlueleaf/PixelOE, Apache-2.0.
+Pinned reference: 7ce444b36d3876a151d845d4493240e904454d89.
+See licenses/pixeloe/LICENSE for its upstream terms. The historical
+outline expansion header also references Jannchie/PixelOE.js; its
+redistribution provenance remains under review.
 
 Provider names, emotes, graphics and service data belong to their
 respective owners. Remote artwork remains subject to provider terms.
