@@ -70,14 +70,27 @@ describe('image loading failure recovery', () => {
     const revoke = vi.fn();
     vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: create, revokeObjectURL: revoke }));
     const fetchMock = vi.fn().mockImplementation(async (url: string) => {
-      if (url === primary) return new Response(new Blob(['primary']), { status: 200 });
-      return new Response(null, { status: 404 });
+      // Keep this network boundary deterministic: Node's Response.blob()
+      // schedules host stream tasks outside the fake clock, differently across
+      // Node versions. We are testing the image deadline, not body streaming.
+      if (url === primary) return {
+        ok: true,
+        blob: async () => new Blob(['primary']),
+      };
+      return { ok: false, status: 404 };
     });
     vi.stubGlobal('fetch', fetchMock);
     const pending = loader.loadImg(primary, [alt]);
-    await vi.advanceTimersByTimeAsync(5200);
-    expect(revoke).toHaveBeenCalledWith('blob:stalled');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(TestImage.loaded).toContain('blob:stalled');
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(revoke).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls.map(c => c[0])).toEqual([primary]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:stalled');
     expect(fetchMock.mock.calls.map(c => c[0])).toEqual([primary, alt]);
+    await vi.advanceTimersByTimeAsync(100);
     const result = await pending;
     expect(result.complete).toBe(true);
     expect(getLoadedEmoteSource(result, primary)).toContain('data:image/png');
