@@ -282,7 +282,7 @@ export function renderParticleFrame(
         continue;
       }
 
-      const freeMotion = particle.state === 'assemble' && simSettings.assemblyStyle === 'converge';
+      const freeMotion = particle.state === 'assemble';
       const px = particleRenderCoordinate(particle.x, renderPixelSize, freeMotion);
       const py = particleRenderCoordinate(particle.y, renderPixelSize, freeMotion);
       const worldX = px - halfW;

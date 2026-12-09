@@ -8,6 +8,11 @@ All notable changes to Hitumote are documented here. Format based on [Keep a Cha
 
 ## [Unreleased]
 
+### Animation reliability
+- All entrance styles use monotone interpolation and smooth subpixel motion before aligning to the pixel grid. Rotating entrances retain visible turns, Implode accelerates inward, and zero duration enters sustain immediately.
+- Clear stale assembly scale on reused particles; Bounce always launches upward.
+
+
 ### Changed
 - Default assembly style is Fall rather than Converge; saved styles and timing are unchanged.
 - Converge uses staggered, non-overshooting pixel motion with subpixel assembly rendering and exact final alignment.

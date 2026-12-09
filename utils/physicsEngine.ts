@@ -881,7 +881,10 @@ export class ParticleSystem {
         this.activeIndices.push(idx);
 
         // Assembly Setup
-        if (settings.assemblyStyle === 'instant') {
+        p.assemblyAngle = undefined;
+        p.assemblyRadius = undefined;
+        p.renderScale = undefined;
+        if (settings.assemblyStyle === 'instant' || settings.assemblyDuration <= 0) {
             p.state = 'sustain';
             p.x = tx;
             p.y = ty;
@@ -889,10 +892,6 @@ export class ParticleSystem {
         } else {
             p.state = 'assemble';
             p.timer = settings.assemblyDuration;
-            p.assemblyAngle = undefined;
-            p.assemblyRadius = undefined;
-            p.renderScale = undefined;
-
             const style = settings.assemblyStyle;
 
             // Determine start position (sx, sy)
@@ -1698,15 +1697,15 @@ export class ParticleSystem {
             p.vy = 0;
             p.renderScale = undefined;
         } else {
-            const progress = Math.max(0, 1 - (p.timer / totalDur));
-            const t = 1 - Math.pow(1 - progress, 4);
+            const progress = clamp01(1 - (p.timer / totalDur));
+            const t = progress * progress * (3 - 2 * progress);
 
             const assemblyStyle = settings.assemblyStyle;
             if ((assemblyStyle === 'spiral' || assemblyStyle === 'vortex' || assemblyStyle === 'orbit') &&
                 p.assemblyAngle !== undefined && p.assemblyRadius !== undefined) {
                 const rotations = assemblyStyle === 'vortex' ? 3 : assemblyStyle === 'spiral' ? 2 : 1;
                 const angle = p.assemblyAngle + progress * rotations * Math.PI * 2;
-                const radius = (1 - t) * p.assemblyRadius;
+                const radius = (1 - progress) * p.assemblyRadius;
                 p.x = p.tx + Math.cos(angle) * radius;
                 p.y = p.ty + Math.sin(angle) * radius;
             } else if (assemblyStyle === 'magnetic' &&
@@ -1731,13 +1730,12 @@ export class ParticleSystem {
                 p.y = p.sy + (p.ty - p.sy) * t;
                 p.renderScale = Math.max(0.01, t);
             } else if (assemblyStyle === 'implode') {
-                const easeIn = t * t;
+                const easeIn = progress * progress;
                 p.x = p.sx + (p.tx - p.sx) * easeIn;
                 p.y = p.sy + (p.ty - p.sy) * easeIn;
             } else {
-                const overshoot = Math.sin(progress * Math.PI) * 0.1 * (1 - progress);
-                p.x = p.sx + (p.tx - p.sx) * (t + overshoot);
-                p.y = p.sy + (p.ty - p.sy) * (t + overshoot);
+                p.x = p.sx + (p.tx - p.sx) * t;
+                p.y = p.sy + (p.ty - p.sy) * t;
             }
         }
     }

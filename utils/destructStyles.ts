@@ -59,7 +59,7 @@ const DESTRUCT_STYLES: Record<string, DestructStyleFn> = {
         const angle = Math.random() * Math.PI * 2;
         const force = settings.destructForce * (1.8 + Math.random()) * speed;
         p.vx = Math.cos(angle) * force * 1.2;
-        p.vy = Math.sin(angle) * force * 1.2 - settings.destructForce * 2 * speed;
+        p.vy = -Math.abs(Math.sin(angle) * force * 1.2) - settings.destructForce * 0.5 * speed;
     },
     firework(p, settings, speed) {
         const dx = p.x - p.cx;

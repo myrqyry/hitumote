@@ -80,6 +80,26 @@ describe('every offered style reaches actual particle behavior', () => {
 });
 
 describe('claimed style behavior', () => {
+  it('Bounce always launches upward, including the largest downward random component', () => {
+    const {system,settings,p}=seededSystem('bounce');
+    const random=vi.spyOn(Math,'random');
+    try {
+      random.mockReturnValueOnce(0.25).mockReturnValueOnce(0.999);
+      applyDestructStyle(p,settings,1);
+      expect(p.vy).toBeLessThan(0);
+    } finally {random.mockRestore();system.dispose();}
+  });
+
+  it('does not carry a partial Pop scale into a reused Instant particle', () => {
+    const {system,settings,p}=seededSystem('drop');
+    try {
+      p.renderScale=0.01;
+      system.kill(p.id);
+      const index=system.spawn(80,75,90,90,'#bbb',1,'rock','default','square',settings);
+      expect(system.particles[index].renderScale ?? 1).toBe(1);
+    } finally {system.dispose();}
+  });
+
   it('seeds an actual chain reaction from particles entering destruct state', () => {
     const { system, settings, p } = seededSystem('chain');
     try {

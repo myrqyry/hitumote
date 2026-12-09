@@ -24,7 +24,7 @@ export interface EffectRenderParams {
   size: number;
 }
 
-/** Preserve subpixel motion during Converge; all other material rendering
+/** Preserve subpixel motion during assembly; all other material rendering
  * stays aligned to its existing pixel grid. Coordinates denote pixel corners. */
 export function particleRenderCoordinate(value: number, pixelSize: number, freeMotion: boolean): number {
   return (freeMotion ? value : Math.floor(value / pixelSize) * pixelSize) + pixelSize * 0.5;
