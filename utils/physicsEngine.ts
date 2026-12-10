@@ -697,10 +697,16 @@ export class ParticleSystem {
     /** Turn an existing intact emote into its normal material destruction phase. */
     destructCluster(clusterId: string, settings: AppSettings): boolean {
         let found = false;
-        for (const idx of this.activeIndices) {
+        for (let ai = 0; ai < this.activeIndices.length; ai++) {
+            const idx = this.activeIndices[ai];
             const p = this.particles[idx];
             if (!p.active || p.clusterId !== clusterId || (p.state !== 'sustain' && p.state !== 'assemble')) continue;
             found = true;
+            if (p.alpha <= 0) {
+                this.kill(idx);
+                ai--;
+                continue;
+            }
             p.x = p.tx;
             p.y = p.ty;
             p.state = 'destruct';
@@ -1134,6 +1140,13 @@ export class ParticleSystem {
             const i = this.activeIndices[ai];
             const p = this.particles[i];
             if (!p.active) continue;
+
+            // Invisible source pixels are not physical material.
+            if (p.alpha <= 0 && (p.state === 'destruct' || p.state === 'settled')) {
+                this.kill(i);
+                ai--;
+                continue;
+            }
 
             if (p.state === 'settled') {
                 const gx = Math.floor(p.x / pSize);
@@ -1791,6 +1804,11 @@ export class ParticleSystem {
         // Otherwise a delayed/failed frame lookup detonates an emote on the
         // same update it finishes assembling.
         if (p.timer <= 0) {
+            // Keep transparent reserved positions only while animation can reveal them.
+            if (p.alpha <= 0) {
+                this.kill(p.id);
+                return;
+            }
             p.state = 'destruct';
             p.gridCellX = undefined;
             p.gridCellY = undefined;
@@ -2364,6 +2382,7 @@ export class ParticleSystem {
             }
             if (p.state === 'sustain') {
                 this.handleSustainTransition(p, clusterPixelData, settings, animSpeed);
+                if (!p.active) ai--;
                 continue;
             }
 
