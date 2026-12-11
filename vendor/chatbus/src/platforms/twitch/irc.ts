@@ -25,7 +25,7 @@ export function parseTwitchIrcLine(input: string): TwitchIrcFrame | null {
   const raw = input.replace(/\r?\n$/u, '');
   if (!raw || raw.length > MAX_BUFFER_LENGTH) return null;
   let rest = raw;
-  const tags: Record<string, string> = {};
+  const tags: Record<string, string> = Object.create(null);
   if (rest.startsWith('@')) {
     const end = rest.indexOf(' ');
     if (end <= 1) return null;
@@ -76,7 +76,7 @@ export interface TwitchIrcNormalizeContext {
 }
 
 const optionalTag = (tags: Record<string, string>, key: string): string | undefined =>
-  tags[key] || undefined;
+  Object.hasOwn(tags, key) ? tags[key] || undefined : undefined;
 const maybeInt = (value?: string): number | undefined => {
   if (!value || !/^\d+$/u.test(value)) return undefined;
   const parsed = Number(value);
@@ -203,7 +203,7 @@ export function normalizeTwitchIrcFrame(
   const text = isAction ? incomingText.slice(8, -1) : incomingText;
   const id = optionalTag(tags, 'id') ?? context.fallbackId;
   if (!id) return null;
-  const nativeEmotes: Record<string, string[]> = {};
+  const nativeEmotes: Record<string, string[]> = Object.create(null);
   for (const item of (tags.emotes ?? '').split('/')) {
     const colon = item.indexOf(':');
     if (colon > 0) nativeEmotes[item.slice(0, colon)] = item.slice(colon + 1).split(',');
@@ -317,7 +317,31 @@ export function connectTwitchIrcChat(options: TwitchIrcConnectOptions): TwitchIr
   let buffer = '';
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   let readyTimer: ReturnType<typeof setTimeout> | undefined;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let probeTimer: ReturnType<typeof setTimeout> | undefined;
+  let ready = false;
+  const clearHeartbeat = () => {
+    if (idleTimer !== undefined) clearTimeout(idleTimer);
+    if (probeTimer !== undefined) clearTimeout(probeTimer);
+    idleTimer = probeTimer = undefined;
+  };
+  const armHeartbeat = (current: WebSocket) => {
+    clearHeartbeat();
+    if (!ready || stopped || socket !== current) return;
+    idleTimer = setTimeout(() => {
+      idleTimer = undefined;
+      if (stopped || socket !== current) return;
+      probeTimer = setTimeout(() => {
+        probeTimer = undefined;
+        if (stopped || socket !== current) return;
+        emitError('Twitch IRC heartbeat timed out');
+        current.close();
+      }, 15000);
+      try { current.send('PING :chatbus\r\n'); } catch { current.close(); }
+    }, 240000);
+  };
   const clearTimers = () => {
+    clearHeartbeat();
     if (reconnectTimer !== undefined) clearTimeout(reconnectTimer);
     if (readyTimer !== undefined) clearTimeout(readyTimer);
     reconnectTimer = undefined;
@@ -335,16 +359,19 @@ export function connectTwitchIrcChat(options: TwitchIrcConnectOptions): TwitchIr
     }, delay);
   };
 
-  const acknowledge = () => {
+  const acknowledge = (current: WebSocket) => {
     if (readyTimer !== undefined) clearTimeout(readyTimer);
     readyTimer = undefined;
     retries = 0;
+    ready = true;
+    armHeartbeat(current);
     options.onStateChange?.('connected');
   };
 
   const handleLine = (current: WebSocket, line: string) => {
     const frame = parseTwitchIrcLine(line);
     if (!frame) return;
+    if (ready) armHeartbeat(current);
     if (frame.command === 'PING') {
       current.send('PONG :' + (frame.params.at(-1) ?? 'tmi.twitch.tv') + '\r\n');
       return;
@@ -355,7 +382,7 @@ export function connectTwitchIrcChat(options: TwitchIrcConnectOptions): TwitchIr
     }
     if ((frame.command === 'ROOMSTATE' && frame.params[0]?.toLowerCase() === '#' + channel) ||
         (frame.command === '366' && frame.params.some((p) => p.toLowerCase() === '#' + channel))) {
-      if (readyTimer !== undefined) acknowledge();
+      if (readyTimer !== undefined) acknowledge(current);
     }
     const event = normalizeTwitchIrcFrame(frame, {
       channel, emotes: options.getEmotes?.() ?? options.emotes,
@@ -368,6 +395,7 @@ export function connectTwitchIrcChat(options: TwitchIrcConnectOptions): TwitchIr
     if (stopped) return;
     options.onStateChange?.(retries > 0 ? 'reconnecting' : 'connecting');
     buffer = '';
+    ready = false;
     let next: WebSocket;
     try {
       next = new WebSocket(IRC_URL);
@@ -414,6 +442,8 @@ export function connectTwitchIrcChat(options: TwitchIrcConnectOptions): TwitchIr
     next.onclose = () => {
       if (stopped || socket !== next) return;
       socket = null;
+      ready = false;
+      clearHeartbeat();
       if (readyTimer !== undefined) clearTimeout(readyTimer);
       readyTimer = undefined;
       schedule();
