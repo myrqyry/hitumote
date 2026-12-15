@@ -33,6 +33,8 @@ pnpm preview        # serve production build locally
 | `VITE_TWITCH_ACCESS_TOKEN` | *(optional)* | Twitch user access token (`user:read:chat`) for Chatbus EventSub; anonymous TMI is used when omitted or unavailable |
 | `VITE_TWITCH_CLIENT_ID` | *(optional)* | Twitch client ID paired with the EventSub token |
 
+The standard Vite build can embed referenced environment values in client JavaScript. Use personal credentials only in a trusted local environment; never publish an authenticated build.
+
 Kick connections are managed by Chatbus, which negotiates Kick's current realtime transport and connection details. No Kick Pusher environment variables are needed. Keep transport credentials and provider negotiation in Chatbus rather than the overlay.
 
 **Kick connection:** local Vite dev/preview automatically prefers the shared
@@ -120,7 +122,7 @@ Selected local measurements (specific fixtures, not universal device or FPS guar
 | Two sparse occupancy layers at 320×180 | 450 KiB | 3.75 KiB logical data |
 | Unchanged 400-pixel square emote, WebGL updates per frame | 5,056,000 bytes (original) | 0 bytes |
 
-The browser transport update passed 703 tests across 108 files, TypeScript, strict ESLint, and both production builds. The curve measurement is an isolated Chromium microbenchmark, not whole-frame acceleration. The renderer measurement excludes initial GPU allocations. Changed matrix data still uploads the live matrix prefix. Native OBS/CEF, hardware WebGPU and long-running live chat performance have not been qualified by these tests.
+Repository qualification runs the complete Vitest suite, TypeScript, strict ESLint and both production builds. See the [developer documentation](docs/README.md) for commands and evidence boundaries. The curve measurement is an isolated Chromium microbenchmark, not whole-frame acceleration. The renderer measurement excludes initial GPU allocations. Changed matrix data still uploads the live matrix prefix. Native OBS/CEF, hardware WebGPU and long-running live chat performance have not been qualified by these tests.
 
 ### Rebuilding the Rust/Wasm image kernels
 
@@ -146,6 +148,10 @@ not OBS frame rates.
 
 ## Documentation
 
+- [Developer documentation](docs/README.md)
+- [Architecture reference](docs/ARCHITECTURE.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Contributor guide](AGENTS.md)
 - [Changelog](CHANGELOG.md)
 - [Third-party notices](NOTICE)
 
