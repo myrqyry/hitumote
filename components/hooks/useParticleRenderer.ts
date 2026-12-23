@@ -8,6 +8,7 @@ import { AnimationController } from '../../utils/animationController';
 import { parseColorToRgb } from '../../utils/materialDetection';
 import { MATERIAL_REGISTRY } from '../../utils/materialRegistry';
 import { createLogger } from '../../utils/logger';
+import { advanceFixedStep, createFixedStepAccumulator, FIXED_STEP_MS, type FixedStepAccumulator } from '../../utils/fixedStep';
 import {
   TRAIL_TUNING,
   DEFAULT_TRAIL_TUNING,
@@ -152,9 +153,10 @@ export function useParticleRenderer(
   const clusterPixelDataRef = useRef<Map<string, ClusterPixelFrame>>(new Map());
   const expiredScratchRef = useRef<string[]>([]);
   const trailBudgetWarnedRef = useRef(false);
+  const fixedStepRef = useRef<FixedStepAccumulator>(createFixedStepAccumulator());
 
   useFrame((_, delta) => {
-    renderParticleFrame(refs, buffers, config, clusterPixelDataRef, expiredScratchRef, trailBudgetWarnedRef, delta);
+    renderParticleFrame(refs, buffers, config, clusterPixelDataRef, expiredScratchRef, trailBudgetWarnedRef, fixedStepRef, delta);
   });
 }
 
@@ -168,6 +170,7 @@ export function renderParticleFrame(
   clusterPixelDataRef: MutableRefObject<Map<string, ClusterPixelFrame>>,
   expiredScratchRef: MutableRefObject<string[]>,
   trailBudgetWarnedRef: MutableRefObject<boolean>,
+  fixedStepRef: MutableRefObject<FixedStepAccumulator>,
   delta: number,
 ): void {
   const {
@@ -230,10 +233,18 @@ export function renderParticleFrame(
       }
     });
 
-    const dt = delta * 1000;
+    // Fixed-step clock: the sim always advances in whole 60-Hz reference
+    // frames, whatever the display refresh rate. Zero steps on a
+    // high-refresh frame just redraws the last state below; a slow frame
+    // runs several steps (capped, backlog dropped) instead of one
+    // double-size step. Cluster pixel data is resolved once per rendered
+    // frame and shared by that frame's steps.
+    const steps = advanceFixedStep(fixedStepRef.current, delta * 1000);
     const { width, height } = requestSizeRef.current;
-    system.update(dt, simSettings, width, height, clusterPixelData);
-    system.updateEffects(dt);
+    for (let step = 0; step < steps; step++) {
+      system.update(FIXED_STEP_MS, simSettings, width, height, clusterPixelData);
+      system.updateEffects(FIXED_STEP_MS);
+    }
 
     // Debug: log frame state every 60 frames when particles are active
     if (system.activeCount > 0 && system.frameCount % 60 === 0) {

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clearIdleParticleDrawCounts, createParticleRendererBuffers, renderParticleFrame, type ParticleRendererRefs } from '../components/hooks/useParticleRenderer';
 import { ParticleSystem } from '../utils/physicsEngine';
 import { DEFAULT_SETTINGS } from '../constants';
+import { createFixedStepAccumulator } from '../utils/fixedStep';
 
 describe('idle particle renderer cleanup', () => {
   it('clears lingering trail, effect, and glow draw counts when simulation empties', () => {
@@ -51,11 +52,12 @@ describe('imperative particle frame runtime', () => {
     const scratch = { current: new Map() };
     const expired = { current: [] as string[] };
     const warned = { current: false };
+    const fixedStep = { current: createFixedStepAccumulator() };
     try {
       const compose = vi.spyOn(square, 'setMatrixAt');
       const composeCircle = vi.spyOn(circle, 'setMatrixAt');
       system.spawn(20, 30, 20, 30, '#ffffff', 1, 'sand', 'default', 'square', settings);
-      renderParticleFrame(refs, buffers, config, scratch, expired, warned, 0.016);
+      renderParticleFrame(refs, buffers, config, scratch, expired, warned, fixedStep, 0.016);
       expect(square.count).toBe(1);
       expect(circle.count).toBe(0);
       expect(buffers.squareAlphas[0]).toBe(1);
@@ -69,11 +71,11 @@ describe('imperative particle frame runtime', () => {
       expect(attrs.pos.version).toBe(0);
       expect(attrs.alpha.version).toBe(0);
       const versions = [square.instanceMatrix.version, square.instanceColor!.version, (square.geometry.getAttribute('instanceAlpha') as THREE.BufferAttribute).version];
-      renderParticleFrame(refs,buffers,config,scratch,expired,warned,0.016);
+      renderParticleFrame(refs,buffers,config,scratch,expired,warned,fixedStep,0.016);
       expect([square.instanceMatrix.version,square.instanceColor!.version,(square.geometry.getAttribute('instanceAlpha') as THREE.BufferAttribute).version]).toEqual(versions);
       const p=system.particles[system.activeIndices[0]];
       p.color='#00ff00';
-      renderParticleFrame(refs,buffers,config,scratch,expired,warned,0.016);
+      renderParticleFrame(refs,buffers,config,scratch,expired,warned,fixedStep,0.016);
       expect(square.instanceMatrix.version).toBe(versions[0]);
       expect(square.instanceColor!.version).toBe(versions[1]+1);
       expect(Array.from(square.instanceColor!.array.slice(0,3))).toEqual([0,1,0]);
@@ -83,14 +85,14 @@ describe('imperative particle frame runtime', () => {
       expect(matrix.elements[13]).toBeCloseTo(19.5);
       system.clearActiveParticles();
       point.geometry.setDrawRange(0, 6);
-      renderParticleFrame(refs, buffers, config, scratch, expired, warned, 0.016);
+      renderParticleFrame(refs, buffers, config, scratch, expired, warned, fixedStep, 0.016);
       expect(square.count).toBe(0);
       expect(point.geometry.drawRange.count).toBe(0);
       const id=system.spawn(40,40,40,40,'#ff0000',1,'sand','default','circle',settings);
       const particle=system.particles[id];
       particle.state='sustain';particle.timer=10000;
       particle.trail=[{x:39,y:40}];particle.trailHead=0;
-      renderParticleFrame(refs,buffers,config,scratch,expired,warned,0.016);
+      renderParticleFrame(refs,buffers,config,scratch,expired,warned,fixedStep,0.016);
       expect(circle.count).toBe(1);
       expect(circle.visible).toBe(true);
       expect(square.visible).toBe(false);
