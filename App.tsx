@@ -33,6 +33,7 @@ import {
   selectKickError,
 } from './stores/connectionStore';
 import { useUIStore } from './stores/uiStore';
+import { bindSynapseLight, type SynapseStatus } from './utils/synapseBrowser';
 
 const log = createLogger('App');
 
@@ -135,6 +136,12 @@ export const StatusIndicators = React.memo(({
 ));
 
 function App() {
+  const synapseRoot = useRef<HTMLDivElement>(null);
+  const [synapseStatus, setSynapseStatus] = useState<SynapseStatus>('waiting');
+  useEffect(() => {
+    const root = synapseRoot.current;
+    if (root) return bindSynapseLight(root, window, setSynapseStatus);
+  }, []);
   const settings = useSettingsStore((state) => state.settings);
   const setSettings = useSettingsStore((state) => state.setSettings);
   const incrementEmoteQueueVersion = useUIStore((state) => state.incrementEmoteQueueVersion);
@@ -695,7 +702,7 @@ function App() {
 
 
   return (
-    <div className={`w-full h-full relative ${settings.previewMode ? 'bg-black' : 'bg-transparent'}`}>
+    <div ref={synapseRoot} className={`w-full h-full relative ${settings.previewMode ? 'bg-black' : 'bg-transparent'}`}>
       <a
         href="#settings-panel-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[999] focus:rounded focus:bg-black focus:px-3 focus:py-2 focus:text-white focus:outline-none focus:ring-2 focus:ring-primary-400"
@@ -749,6 +756,7 @@ function App() {
         <Suspense fallback={null}>
           <SettingsPanel
             settings={settings}
+            synapseStatus={synapseStatus}
             onSave={handleSaveSettings}
             onPreviewBreakout={() => {
               if (handleCustomTrigger({ id: 'preview-breakout', enabled: true, type: 'command', action: { type: 'breakout' } }, true)) markSandboxActive();

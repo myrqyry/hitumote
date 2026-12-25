@@ -1645,3 +1645,11 @@ body::before {
     transition: none;
   }
 }
+
+/* Presentation-only native signal. UI and the hidden simulation canvas are not filtered. */
+[data-synapse-effect="active"] .overlay-canvas-stage canvas {
+  filter: var(--synapse-light);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-synapse-effect="active"] .overlay-canvas-stage canvas { filter: none; }
+}

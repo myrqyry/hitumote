@@ -10,6 +10,7 @@ import { AppSettings, ChatPlatform, ConnectionStatus, SandboxAction, EventTrigge
 import Toast from './Toast';
 import { canUseSandbox } from '../utils/sandbox';
 import ConnectionStrip from './settings/ConnectionStrip';
+import type { SynapseStatus } from '../utils/synapseBrowser';
 import {
   TriggersSection,
   AccessSection,
@@ -28,6 +29,7 @@ import { EFFECT_OPTIONS, MATERIAL_OPTIONS } from './settings/hooks/useSettingsPa
 
 interface Props {
   settings: AppSettings;
+  synapseStatus?: SynapseStatus;
   onSave: (s: AppSettings) => void;
   onPreviewBreakout?: () => void;
   onSandboxAction?: (action: SandboxAction) => boolean;
@@ -102,6 +104,7 @@ function SettingsCategoryPage({ id, icon, label, isOpen, isClosing, onToggle, ch
 
 const SettingsPanel: React.FC<Props> = ({
   settings,
+  synapseStatus = 'waiting',
   onSave,
   onPreviewBreakout,
   onSandboxAction,
@@ -295,6 +298,11 @@ const SettingsPanel: React.FC<Props> = ({
               onClose={closePanel}
               showClose={!openSection}
             />
+
+            <div className="px-3 py-1 text-xs text-white/65" role="status" aria-live="polite">
+              Synapse: {synapseStatus === 'live' ? 'Live native signals' : synapseStatus === 'linked' ? 'Linked · waiting for audience or music' : 'Waiting for OBS link'}
+              {synapseStatus === 'waiting' && <div className="text-[10px]">In OBS, open Tools → Synapse Browser Link and select this source.</div>}
+            </div>
 
              {/* Category navigation and focused settings share the non-obscuring sidebar. */}
               <main ref={mainRef} id="settings-panel-main" tabIndex={-1} className="flex-1 overflow-y-auto custom-scrollbar">

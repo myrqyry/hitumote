@@ -158,3 +158,17 @@ not OBS frame rates.
 ## License
 
 Original Hitumote material is licensed under [Elastic License 2.0](LICENSE), a source-available license. Third-party material retains its own terms. The vendored Chatbus snapshot preserves its original [license](vendor/chatbus/LICENSE) and [notice](vendor/chatbus/NOTICE). PixelOE-derived material retains [Apache 2.0](licenses/pixeloe/LICENSE), with both the original implementation and JavaScript port credited in [NOTICE](NOTICE).
+
+
+### Synapse Browser Link
+
+In OBS, add Hitumote as a Browser Source. Open **Tools → Synapse Browser Link**
+(Timeline), select the Hitumote source, and Save. The settings sidebar shows
+waiting, linked (no fresh native signal), or live status. The link reconnects
+when the source is shown; a changed URL or local file requires linking again.
+Arm Timeline Crowd Conductor for audience levels, or load/play an authored
+music-intent track. There are no ports, tokens or additional services.
+Native signals affect only an alpha-aware glow on the visible particle canvas,
+not physics, spawn queues, chat, saved settings or the settings sidebar.
+Stale signals clear independently, and reduced-motion preferences suppress
+the effect. Ordinary browser use remains unchanged without OBS.
